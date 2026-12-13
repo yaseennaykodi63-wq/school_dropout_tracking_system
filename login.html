@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Login | School Dropout Tracking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        .account-options {
+            display: flex;
+            justify-content: flex-start;
+            gap: 12px;
+            margin: 17px 0;
+        }
+
+        .account-options button {
+            border: none;
+            background: transparent;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .account-options button:hover {
+            text-decoration: underline;
+        }
+
+        .password-panel {
+            display: none;
+            margin-top: 22px;
+            padding: 22px;
+            border: 1px solid #dbe3ef;
+            border-radius: 14px;
+            background: #f8fafc;
+        }
+
+        .password-panel.active {
+            display: block;
+        }
+
+        .password-panel h3 {
+            color: #172554;
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .password-panel > p {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .password-panel .form-group {
+            margin-bottom: 15px;
+        }
+
+        .password-panel input {
+            width: 100%;
+            height: 45px;
+            padding: 0 12px;
+            border: 1px solid #dbe3ef;
+            border-radius: 9px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .password-panel input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+        }
+
+        .password-panel label {
+            display: block;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .password-submit {
+            width: 100%;
+            min-height: 45px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .password-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .panel-close {
+            display: block;
+            margin: 13px auto 0;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .panel-message {
+            display: none;
+            padding: 10px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .panel-message.error {
+            display: block;
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .panel-message.success {
+            display: block;
+            color: #15803d;
+            background: #dcfce7;
+        }
+    </style>
+</head>
+
+<body class="login-body">
+
+    <main class="login-container">
+
+        <section class="login-brand">
+            <div class="brand-logo">S</div>
+
+            <h1>School Dropout<br>Tracking System</h1>
+
+            <p>
+                Empowering teachers to identify, support and protect every student's educational journey.
+            </p>
+
+            <div class="brand-features">
+                <div>✓ Student Attendance Monitoring</div>
+                <div>✓ Early Dropout Risk Detection</div>
+                <div>✓ Student Follow-up Management</div>
+            </div>
+
+            <div class="brand-footer">
+                EDUCATION • MONITORING • SUPPORT
+            </div>
+        </section>
+
+        <section class="login-form-section">
+
+            <div class="login-form-wrapper">
+
+                <div class="mobile-logo">S</div>
+
+                <span class="welcome-label">TEACHER PORTAL</span>
+
+                <h2>Welcome Back!</h2>
+
+                <p class="login-description">
+                    Sign in to access your teacher dashboard.
+                </p>
+
+                <form id="loginForm">
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+
+                        <div class="input-wrapper">
+                            <span>👤</span>
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Enter your username"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+                            <span>🔒</span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="togglePassword"
+                                class="password-toggle"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="loginMessage" class="login-message"></div>
+
+                    <button
+                        type="submit"
+                        id="loginButton"
+                        class="login-button"
+                    >
+                        <span>Sign In to Dashboard</span>
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <!-- CHANGE PASSWORD OPTION -->
+
+                <div class="account-options">
+                    <button type="button" id="openChangePassword">
+                        Change Password
+                    </button>
+                </div>
+
+                <!-- CHANGE PASSWORD PANEL -->
+
+                <section id="changePasswordPanel" class="password-panel">
+
+                    <h3>Change Password</h3>
+
+                    <p>
+                        Enter your username and current password to create a new password.
+                    </p>
+
+                    <form id="changePasswordForm">
+
+                        <div class="form-group">
+                            <label for="changeUsername">Username</label>
+                            <input
+                                type="text"
+                                id="changeUsername"
+                                placeholder="Enter username"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <input
+                                type="password"
+                                id="currentPassword"
+                                placeholder="Enter current password"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="changeNewPassword">New Password</label>
+                            <input
+                                type="password"
+                                id="changeNewPassword"
+                                placeholder="At least 8 characters"
+                                minlength="8"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="changeConfirmPassword">Confirm New Password</label>
+                            <input
+                                type="password"
+                                id="changeConfirmPassword"
+                                placeholder="Enter new password again"
+                                minlength="8"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div id="changePasswordMessage" class="panel-message"></div>
+
+                        <button
+                            type="submit"
+                            id="changePasswordButton"
+                            class="password-submit"
+                        >
+                            Update Password
+                        </button>
+
+                    </form>
+
+                    <button type="button" class="panel-close" id="closeChangePassword">
+                        Cancel
+                    </button>
+
+                </section>
+
+                <div class="login-security">
+                    <span>🔐</span>
+                    Secure Teacher Authentication
+                </div>
+
+                <p class="copyright">
+                    © 2026 School Dropout Tracking System
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/js/login.js"></script>
+
+</body>
+</html>
