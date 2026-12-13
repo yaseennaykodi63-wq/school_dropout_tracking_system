@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Analysis</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            color: #222;
+        }
+
+        header {
+            background: #202020;
+            color: white;
+            padding: 18px 30px;
+        }
+
+        header h2 {
+            margin: 0;
+            color: #ff1493;
+        }
+
+        nav {
+            background: #333;
+            padding: 14px 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 22px;
+        }
+
+        nav a:hover {
+            color: #ff1493;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+            margin-bottom: 20px;
+        }
+
+        .summary .card {
+            border-left: 5px solid #ff1493;
+        }
+
+        .summary h3 {
+            margin: 0 0 12px;
+            color: #555;
+            font-size: 17px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .high {
+            color: #dc2626;
+        }
+
+        .medium {
+            color: #d97706;
+        }
+
+        .low {
+            color: #16a34a;
+        }
+
+        .no-data {
+            color: #666;
+        }
+
+        h3.section-title {
+            color: #d41475;
+            margin-top: 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #292929;
+            color: white;
+        }
+
+        .risk-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .risk-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .risk-none {
+            background: #e5e7eb;
+            color: #444;
+        }
+
+        button {
+            background: #ff1493;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        button:hover {
+            background: #d41475;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 12px;
+            }
+
+            header, nav {
+                padding: 15px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 5px 10px 5px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>School Dropout Tracking System</h2>
+    <p>Student Risk Analysis</p>
+</header>
+
+<nav>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/students">Students</a>
+    <a href="/attendance">Attendance</a>
+    <a href="/risk">Risk Analysis</a>
+    <a href="/followup">Follow-up</a>
+</nav>
+
+<div class="container">
+
+    <h2>Dropout Risk Overview</h2>
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>Total Students</h3>
+            <div class="number" id="totalStudents">0</div>
+        </div>
+
+        <div class="card">
+            <h3>High Risk</h3>
+            <div class="number high" id="highRisk">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Medium Risk</h3>
+            <div class="number medium" id="mediumRisk">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Low Risk</h3>
+            <div class="number low" id="lowRisk">0</div>
+        </div>
+
+        <div class="card">
+            <h3>No Attendance Data</h3>
+            <div class="number no-data" id="noData">0</div>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h3 class="section-title">Student-wise Risk Details</h3>
+
+        <button onclick="loadRisk()">Refresh Analysis</button>
+
+        <div id="message" class="message"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>USN</th>
+                        <th>Class</th>
+                        <th>Total Days</th>
+                        <th>Present Days</th>
+                        <th>Attendance %</th>
+                        <th>Risk Level</th>
+                    </tr>
+                </thead>
+
+                <tbody id="riskTable">
+                    <tr>
+                        <td colspan="7">Loading risk analysis...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    async function loadRisk() {
+
+        const table = document.getElementById("riskTable");
+        const message = document.getElementById("message");
+
+        message.textContent = "";
+
+        try {
+
+            const response = await fetch("/api/risk");
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load risk analysis");
+            }
+
+            const students = data.students || [];
+
+            let high = 0;
+            let medium = 0;
+            let low = 0;
+            let noData = 0;
+
+            table.innerHTML = "";
+
+            if (students.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="7">No students found.</td></tr>';
+            }
+
+            students.forEach(student => {
+
+                let badgeClass = "risk-none";
+
+                if (student.risk === "High") {
+                    high++;
+                    badgeClass = "risk-high";
+                } else if (student.risk === "Medium") {
+                    medium++;
+                    badgeClass = "risk-medium";
+                } else if (student.risk === "Low") {
+                    low++;
+                    badgeClass = "risk-low";
+                } else {
+                    noData++;
+                }
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    student.name,
+                    student.usn,
+                    student.class_name,
+                    student.total_days,
+                    student.present_days,
+                    student.attendance_percentage != null
+                        ? Number(student.attendance_percentage).toFixed(2) + "%"
+                        : "-",
+                    student.risk || "No Data"
+                ];
+
+                values.forEach((value, index) => {
+
+                    const cell = document.createElement("td");
+
+                    if (index === 6) {
+
+                        const badge = document.createElement("span");
+                        badge.className = "risk-badge " + badgeClass;
+                        badge.textContent = value;
+                        cell.appendChild(badge);
+
+                    } else {
+                        cell.textContent = value ?? "-";
+                    }
+
+                    row.appendChild(cell);
+
+                });
+
+                table.appendChild(row);
+
+            });
+
+            document.getElementById("totalStudents").textContent = students.length;
+            document.getElementById("highRisk").textContent = high;
+            document.getElementById("mediumRisk").textContent = medium;
+            document.getElementById("lowRisk").textContent = low;
+            document.getElementById("noData").textContent = noData;
+
+        } catch (error) {
+
+            table.innerHTML =
+                '<tr><td colspan="7">Error: ' + error.message + '</td></tr>';
+
+            message.textContent = error.message;
+            message.style.color = "red";
+
+        }
+
+    }
+
+    loadRisk();
+
+</script>
+
+</body>
+</html>

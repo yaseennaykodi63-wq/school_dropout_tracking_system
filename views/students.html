@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f5f9;
+            color: #222;
+        }
+
+        header {
+            background: #222;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            color: #ff1493;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .top-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .top-links a {
+            text-decoration: none;
+            background: #ff1493;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #222;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .primary-btn {
+            background: #ff1493;
+            color: white;
+            margin-top: 18px;
+        }
+
+        .secondary-btn {
+            background: #777;
+            color: white;
+            margin-top: 18px;
+            margin-left: 8px;
+        }
+
+        .search {
+            max-width: 350px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #ff1493;
+            color: white;
+        }
+
+        .edit-btn {
+            background: #0984e3;
+            color: white;
+            margin: 3px;
+        }
+
+        .delete-btn {
+            background: #d63031;
+            color: white;
+            margin: 3px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #555;
+            color: white;
+        }
+
+        @media(max-width: 600px) {
+            .container { padding: 0 12px; }
+            .panel { padding: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🎓 Student Management</h2>
+    <button class="back-btn" onclick="location.href='/dashboard'">
+        Back to Dashboard
+    </button>
+</header>
+
+<div class="container">
+
+    <div class="top-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/attendance">Attendance</a>
+        <a href="/risk">Risk Analysis</a>
+        <a href="/followup">Follow-up</a>
+    </div>
+
+    <div class="panel">
+        <h2 id="formTitle">Add New Student</h2>
+
+        <form id="studentForm">
+            <div class="form-grid">
+
+                <input type="text" id="name"
+                    placeholder="Student Full Name" required>
+
+                <input type="text" id="usn"
+                    placeholder="Student USN" required>
+
+                <input type="text" id="class_name"
+                    placeholder="Class / Semester" required>
+
+                <input type="tel" id="phone"
+                    placeholder="Student Phone Number">
+
+                <input type="tel" id="parent_phone"
+                    placeholder="Parent Phone Number">
+
+            </div>
+
+            <button type="submit" class="primary-btn" id="submitBtn">
+                Add Student
+            </button>
+
+            <button type="button" class="secondary-btn"
+                id="cancelBtn" onclick="resetForm()" hidden>
+                Cancel Edit
+            </button>
+        </form>
+
+        <p id="message"></p>
+    </div>
+
+    <div class="panel">
+
+        <h2>Registered Students</h2>
+
+        <input type="text" id="search"
+            class="search"
+            placeholder="Search by name, USN or class..."
+            oninput="displayStudents()">
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>USN</th>
+                        <th>Class</th>
+                        <th>Student Phone</th>
+                        <th>Parent Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentTable">
+                    <tr>
+                        <td colspan="7">Loading students...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p id="totalCount">Total Students: 0</p>
+
+    </div>
+
+</div>
+
+<script>
+let students = [];
+let editingId = null;
+
+const form = document.getElementById("studentForm");
+const message = document.getElementById("message");
+
+// Load students from the database
+async function loadStudents() {
+    try {
+        const response = await fetch("/api/students");
+
+        if (response.status === 401) {
+            location.href = "/login";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load students.");
+        }
+
+        students = data.students || [];
+        displayStudents();
+
+    } catch (error) {
+        document.getElementById("studentTable").innerHTML =
+            `<tr><td colspan="7">${escapeHTML(error.message)}</td></tr>`;
+    }
+}
+
+// Protect table output from HTML injection
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+// Display and search students
+function displayStudents() {
+    const search = document.getElementById("search").value.toLowerCase();
+
+    const filtered = students.filter(student =>
+        [student.name, student.usn, student.class_name]
+            .some(value => String(value || "").toLowerCase().includes(search))
+    );
+
+    const table = document.getElementById("studentTable");
+
+    if (filtered.length === 0) {
+        table.innerHTML =
+            '<tr><td colspan="7">No students found.</td></tr>';
+    } else {
+        table.innerHTML = filtered.map(student => `
+            <tr>
+                <td>${escapeHTML(student.id)}</td>
+                <td>${escapeHTML(student.name)}</td>
+                <td>${escapeHTML(student.usn)}</td>
+                <td>${escapeHTML(student.class_name)}</td>
+                <td>${escapeHTML(student.phone)}</td>
+                <td>${escapeHTML(student.parent_phone)}</td>
+                <td>
+                    <button class="edit-btn"
+                        onclick="editStudent(${Number(student.id)})">
+                        Edit
+                    </button>
+
+                    <button class="delete-btn"
+                        onclick="deleteStudent(${Number(student.id)})">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    document.getElementById("totalCount").textContent =
+        "Total Students: " + students.length;
+}
+
+// Add or update student
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const student = {
+        name: document.getElementById("name").value.trim(),
+        usn: document.getElementById("usn").value.trim(),
+        class_name: document.getElementById("class_name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        parent_phone: document.getElementById("parent_phone").value.trim()
+    };
+
+    try {
+        const url = editingId
+            ? "/api/students/" + editingId
+            : "/api/students";
+
+        const method = editingId ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(student)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Operation failed.");
+        }
+
+        message.style.color = "green";
+        message.textContent = result.message;
+
+        resetForm();
+        await loadStudents();
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = error.message;
+    }
+});
+
+// Edit student
+function editStudent(id) {
+    const student = students.find(item => Number(item.id) === id);
+
+    if (!student) return;
+
+    editingId = id;
+
+    document.getElementById("name").value = student.name || "";
+    document.getElementById("usn").value = student.usn || "";
+    document.getElementById("class_name").value = student.class_name || "";
+    document.getElementById("phone").value = student.phone || "";
+    document.getElementById("parent_phone").value =
+        student.parent_phone || "";
+
+    document.getElementById("formTitle").textContent = "Edit Student";
+    document.getElementById("submitBtn").textContent = "Update Student";
+    document.getElementById("cancelBtn").hidden = false;
+
+    message.textContent = "";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Reset form
+function resetForm() {
+    editingId = null;
+    form.reset();
+
+    document.getElementById("formTitle").textContent = "Add New Student";
+    document.getElementById("submitBtn").textContent = "Add Student";
+    document.getElementById("cancelBtn").hidden = true;
+}
+
+// Delete student
+async function deleteStudent(id) {
+    const student = students.find(item => Number(item.id) === id);
+
+    if (!student) return;
+
+    if (!confirm("Are you sure you want to delete " + student.name + "?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/students/" + id, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Delete failed.");
+        }
+
+        message.style.color = "green";
+        message.textContent = result.message;
+
+        await loadStudents();
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = error.message;
+    }
+}
+
+// Start page
+loadStudents();
+</script>
+
+</body>
+</html>
